@@ -1,0 +1,12 @@
+# Python virtual environment (anyone can recreate it from requirements.txt)
+.venv/
+__pycache__/
+
+# Node packages (recreated with npm install)
+node_modules/
+
+# Secrets like database passwords (we'll use this in Week 4)
+.env
+
+# Mac system files
+.DS_Store

@@ -1,38 +1,56 @@
-//imports
-//useState: allows component to remeber a value and re draw it when it changes
-//useEffect: runs code after the component appears on screen 
-import { useEffect, useState} from "react";
+import { useState } from "react";
+import type { Module, NewModule } from "./types";
+import ModuleCard from "./components/ModuleCard";
+import AddModuleForm from "./components/AddModuleForm";
+import BackendStatus from "./components/BackendStatus";
 
-interface HealthResponse {
-  status: string;
-}
+// Some starting data so the page isn't empty (in memory only for now)
+const STARTING_MODULES: Module[] = [
+  { id: 1, userId: 1, code: "COS 301", name: "Software Engineering", semester: 1, examDate: null },
+  { id: 2, userId: 1, code: "COS 314", name: "Artificial Intelligence", semester: 1, examDate: null },
+];
 
-//React component is a function that returns what to show
 export default function App(){
-  const [status, setStatus] = useState<string>("loading...");
+  //list of modules listed here in parent
+  // components need it: the form adds to it, the cards display it.
+  const [modules, setModules] = useState<Module[]>(STARTING_MODULES);
 
-  //useEffect runs once the page first loads
-  useEffect(() => {
-    async function checkHealth(){
-      try{
-        //wait unti server replies
-        const res = await fetch("http://localhost:8000/api/health");
+  //pass new module to the form
+  function addModule(newModule: NewModule) {
+    // "...newModule" copies all its fields, then we add id and userId
+    const mod: Module = { ...newModule, id: Date.now(), userId: 1 };
 
-        if (!res.ok) {
-          throw new Error(`Server replied with ${res.status}`);
-        }
+    // NEW array (old items + the new one) to add new additional modules
+    setModules([...modules, mod]);
+  }
 
-        const data: HealthResponse = await res.json();
-        setStatus(data.status);
-      }catch (err){
-        console.error(err);
-        setStatus("backend unreachable");
-      }
-    }
-    
-    checkHealth();
-  }, []);
+  //remove module with id from setlist
+  function deleteModule(id: number){
+    setModules(modules.filter((m) => m.id !== id));
+  }
 
-  // JSX: looks like HTML, but {status} inserts the current value.
-  return <h1>Backend says: {status}</h1>;
+  return (
+    <main className="page">
+      <h1>Study Planner</h1>
+      <BackendStatus />
+
+      {/* pass function down as prop */}
+      <AddModuleForm onAdd={addModule} />
+
+      <h2>My modules ({modules.length})</h2>
+      
+      {modules.length === 0 ? (
+        <p className="muted"> No modules added </p>
+      ):(
+        <div className="grid">
+          {/* Turn each Module into a ModuleCard. "key" helps React track
+            which item is which when the list changes. */}
+          {modules.map((m) => (
+            <ModuleCard key={m.id} mod={m} onDelete={deleteModule} />
+          ))}
+        </div>
+      )
+      } 
+    </main>
+  );
 }

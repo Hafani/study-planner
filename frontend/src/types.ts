@@ -46,3 +46,8 @@ export interface Deadline {
 }
 
 //moduleId/ topicId act as foreignkeys
+
+// What the "add module" form collects: a Module WITHOUT id and userId,
+// because the app assigns those, not the user.
+// Omit<Type, "keys"> builds a new type with those fields removed.
+export type NewModule = Omit<Module, "id" | "userId">;

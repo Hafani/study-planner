@@ -1,4 +1,5 @@
 import type {Module} from "../types";
+import { Link } from "react-router";
 
 //Props = inputs a component receives from its parent
 //interface describes which props are allowed
@@ -13,7 +14,9 @@ interface ModuleCardProps {
 export default function ModuleCard({ mod, onDelete }: ModuleCardProps){
     return(
         <div className="card">
-            <h3>{mod.code}</h3>
+            <h3>
+                <Link to={`/modules/${mod.id}`}>{mod.code}</Link>
+            </h3>
             <p>{mod.name}</p>
             <p className="muted">
                 Semester {mod.semester} .{" "}

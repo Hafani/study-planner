@@ -1,8 +1,12 @@
 import { useState } from "react";
+import { Routes, Route } from "react-router";
 import type { Module, NewModule } from "./types";
-import ModuleCard from "./components/ModuleCard";
-import AddModuleForm from "./components/AddModuleForm";
-import BackendStatus from "./components/BackendStatus";
+import Layout from "./components/Layout";
+import DashboardPage from "./pages/DashboardPage";
+import ModulesPage from "./pages/ModulesPage";
+import ModuleDetailPage from "./pages/ModuleDetailPage";
+import TimerPage from "./pages/TimerPage";
+import NotFoundPage from "./pages/NotFoundPage";
 
 // Some starting data so the page isn't empty (in memory only for now)
 const STARTING_MODULES: Module[] = [
@@ -19,7 +23,6 @@ export default function App(){
   function addModule(newModule: NewModule) {
     // "...newModule" copies all its fields, then we add id and userId
     const mod: Module = { ...newModule, id: Date.now(), userId: 1 };
-
     // NEW array (old items + the new one) to add new additional modules
     setModules([...modules, mod]);
   }
@@ -30,27 +33,22 @@ export default function App(){
   }
 
   return (
-    <main className="page">
-      <h1>Study Planner</h1>
-      <BackendStatus />
-
-      {/* pass function down as prop */}
-      <AddModuleForm onAdd={addModule} />
-
-      <h2>My modules ({modules.length})</h2>
-      
-      {modules.length === 0 ? (
-        <p className="muted"> No modules added </p>
-      ):(
-        <div className="grid">
-          {/* Turn each Module into a ModuleCard. "key" helps React track
-            which item is which when the list changes. */}
-          {modules.map((m) => (
-            <ModuleCard key={m.id} mod={m} onDelete={deleteModule} />
-          ))}
-        </div>
-      )
-      } 
-    </main>
+    // <Routes> picks the FIRST <Route> whose path matches the current URL
+    <Routes>
+      {/* A "layout route": no path of its own; it wraps every page inside it */}
+      <Route element={<Layout />}>
+        {/* "index" = the page for "/" itself */}
+        <Route index element={<DashboardPage modules={modules} />} />
+        <Route
+          path="modules"
+          element={<ModulesPage modules={modules} onAdd={addModule} onDelete={deleteModule} />}
+        />
+        {/* ":moduleId" is a URL parameter: matches /modules/1, /modules/2, ... */}
+        <Route path="modules/:moduleId" element={<ModuleDetailPage modules={modules} onDelete={deleteModule} />} />
+        <Route path="timer" element={<TimerPage />} />
+        {/* "*" matches anything else: the 404 page */}
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
   );
 }

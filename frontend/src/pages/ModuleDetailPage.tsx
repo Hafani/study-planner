@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import type { Module } from "../types";
 
 interface ModuleDetailPageProps {
@@ -36,6 +36,8 @@ export default function ModuleDetailPage({ modules, onDelete }: ModuleDetailPage
         <p className="muted">
         Semester {mod.semester} · {mod.examDate ? `Exam: ${mod.examDate}` : "No exam date yet"}
         </p>
+
+        <button onClick={handleDelete}>Delete module</button>
 
         <h2>Topics</h2>
         <p className="muted">Coming soon: this is where the module's topics will go.</p>

@@ -48,6 +48,13 @@ export default function App(){
     }
   }
 
+  //update exam date and updates state
+  async function updateExamDate(id: number, examDate: string | null){
+    const updated = await api.updateExamDate(id, examDate);
+    setModules((prev) => prev.map((m) => (m.id === updated.id ? updated : m)));
+  }
+
+
   return (
     // <Routes> picks the FIRST <Route> whose path matches the current URL
     <Routes>
@@ -63,7 +70,14 @@ export default function App(){
           }
         />
         {/* ":moduleId" is a URL parameter: matches /modules/1, /modules/2, ... */}
-        <Route path="modules/:moduleId" element={<ModuleDetailPage modules={modules} onDelete={deleteModule} />} />
+        <Route 
+            path="modules/:moduleId" 
+            element={
+              <ModuleDetailPage modules={modules} loading={loading}
+                                onDelete={deleteModule} onUpdate={updateExamDate}/>
+            } 
+        />
+
         <Route path="timer" element={<TimerPage />} />
         {/* "*" matches anything else: the 404 page */}
         <Route path="*" element={<NotFoundPage />} />

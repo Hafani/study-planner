@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Routes, Route } from "react-router";
 import type { Module, NewModule } from "./types";
+import { api } from "./lib/api";
 import Layout from "./components/Layout";
 import DashboardPage from "./pages/DashboardPage";
 import ModulesPage from "./pages/ModulesPage";
@@ -8,28 +9,43 @@ import ModuleDetailPage from "./pages/ModuleDetailPage";
 import TimerPage from "./pages/TimerPage";
 import NotFoundPage from "./pages/NotFoundPage";
 
-// Some starting data so the page isn't empty (in memory only for now)
-const STARTING_MODULES: Module[] = [
-  { id: 1, userId: 1, code: "COS 301", name: "Software Engineering", semester: 1, examDate: null },
-  { id: 2, userId: 1, code: "COS 314", name: "Artificial Intelligence", semester: 1, examDate: null },
-];
 
 export default function App(){
   //list of modules listed here in parent
   // components need it: the form adds to it, the cards display it.
-  const [modules, setModules] = useState<Module[]>(STARTING_MODULES);
+  const [modules, setModules] = useState<Module[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
+  // Load the modules once, when the app first appears
+  useEffect(() => {
+    async function loadModules() {
+      try {
+        setModules(await api.listModules());
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Could not load modules");
+      } finally {
+        setLoading(false);   // runs whether it worked or not
+      }
+    }
+    loadModules();
+  }, []);
+
+  
   //pass new module to the form
-  function addModule(newModule: NewModule) {
-    // "...newModule" copies all its fields, then we add id and userId
-    const mod: Module = { ...newModule, id: Date.now(), userId: 1 };
-    // NEW array (old items + the new one) to add new additional modules
-    setModules([...modules, mod]);
+  async function addModule(newModule: NewModule) {
+    const created = await api.createModule(newModule);
+    setModules((prev) => [...prev, created]);
   }
 
   //remove module with id from setlist
-  function deleteModule(id: number){
-    setModules(modules.filter((m) => m.id !== id));
+  async function deleteModule(id: number){
+    try{
+      await api.deleteModule(id);
+      setModules((prev) => prev.filter((m) => m.id !== id));
+    }catch(err){
+      setError(err instanceof Error ? err.message : "Could not delete the module");
+    }
   }
 
   return (
@@ -41,7 +57,10 @@ export default function App(){
         <Route index element={<DashboardPage modules={modules} />} />
         <Route
           path="modules"
-          element={<ModulesPage modules={modules} onAdd={addModule} onDelete={deleteModule} />}
+          element={
+            <ModulesPage modules={modules} loading={loading} error={error}
+                         onAdd={addModule} onDelete={deleteModule} />
+          }
         />
         {/* ":moduleId" is a URL parameter: matches /modules/1, /modules/2, ... */}
         <Route path="modules/:moduleId" element={<ModuleDetailPage modules={modules} onDelete={deleteModule} />} />

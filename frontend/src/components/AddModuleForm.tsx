@@ -4,7 +4,7 @@ import type { NewModule } from "../types";
 //interface that passes in function as prop
 //that adds module and hands it back to its parent
 interface AddModuleFormProps{
-    onAdd: (newModule: NewModule) => void;
+    onAdd: (newModule: NewModule) => Promise<void>;
 }
 
 export default function AddModuleForm({ onAdd }: AddModuleFormProps) {
@@ -12,24 +12,28 @@ export default function AddModuleForm({ onAdd }: AddModuleFormProps) {
     const [name, setName] = useState("");
     const [semester, setSemester] = useState<1 | 2>(1);
     const [examDate, setExamDate] = useState("");
+    const [saving, setSaving] = useState(false);           
+    const [error, setError] = useState<string | null>(null); 
 
-    function handleAdd() {
-    // Basic validation: don't add a module with no code or name
+    async function handleAdd() {
     if (code.trim() === "" || name.trim() === "") return;
+    setSaving(true);
+    setError(null);
+    try {
+      await onAdd({ code: code.trim(), name: name.trim(), semester, examDate: examDate || null });
+      // Only reached if the server accepted it, so clear the form
+      setCode("");
+      setName("");
+      setSemester(1);
+      setExamDate("");
 
-    // Hand the data to the parent (App), which decides what to do with it
-    onAdd({
-      code: code.trim(),
-      name: name.trim(),
-      semester,
-      examDate: examDate || null,   // empty string -> null ("no date yet")
-    });
+    } catch (err) {
+      
+      setError(err instanceof Error ? err.message : "Could not add the module");
 
-    // Reset the form for the next entry
-    setCode("");
-    setName("");
-    setSemester(1);
-    setExamDate("");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -52,7 +56,9 @@ export default function AddModuleForm({ onAdd }: AddModuleFormProps) {
       </select>
 
       <input type="date" value={examDate} onChange={(e) => setExamDate(e.target.value)} />
-      <button type="submit">Add module</button>  
+      <button type="submit" disabled={saving}>{saving ? "Adding..." : "Add module"}</button>
+      {error && <p className="error">{error}</p>}
+       
     </form>
   );
 }

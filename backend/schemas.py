@@ -2,6 +2,15 @@ from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
+from pydantic.alias_generators import to_camel
+
+class CamelModel(BaseModel):
+    model_config = ConfigDict(
+        alias_generator=to_camel,
+        validate_by_name=True,
+        validate_by_alias=True,
+        from_attributes=True,
+    )
 
 #client sends this to create a model
 class ModuleCreate(BaseModel):
@@ -16,7 +25,5 @@ class ModuleUpdate(BaseModel):
 
 #what the api sends back
 class ModuleOut(ModuleCreate):
-    model_config = ConfigDict(from_attributes=True)
-
     id: int
     user_id: int

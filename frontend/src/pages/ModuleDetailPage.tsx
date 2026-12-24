@@ -3,7 +3,7 @@ import type { Module } from "../types";
 
 interface ModuleDetailPageProps {
   modules: Module[];
-  onDelete: (id: number) => void;
+  onDelete: (id: number) => Promise<void>;
 }
 
 export default function ModuleDetailPage({ modules, onDelete }: ModuleDetailPageProps) {
@@ -23,8 +23,8 @@ export default function ModuleDetailPage({ modules, onDelete }: ModuleDetailPage
     );
   }
 
-  function handleDelete() {
-    onDelete(mod!.id);  
+  async function handleDelete() {
+    await onDelete(mod!.id);  
     navigate("/modules");
   }
 

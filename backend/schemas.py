@@ -2,6 +2,7 @@ from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
+from pydantic import EmailStr
 from pydantic.alias_generators import to_camel
 
 class CamelModel(BaseModel):
@@ -27,3 +28,15 @@ class ModuleUpdate(BaseModel):
 class ModuleOut(ModuleCreate):
     id: int
     user_id: int
+
+class UserCreate(CamelModel):
+    email: EmailStr                                       
+    password: str = Field(min_length=8, max_length=128)  
+
+class UserOut(CamelModel):
+    id: int
+    email: str
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str = "bearer"

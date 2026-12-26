@@ -51,3 +51,9 @@ export interface Deadline {
 // because the app assigns those, not the user.
 // Omit<Type, "keys"> builds a new type with those fields removed.
 export type NewModule = Omit<Module, "id" | "userId">;
+
+//logged-in user
+export interface User{
+  id: number;
+  email: string;
+}

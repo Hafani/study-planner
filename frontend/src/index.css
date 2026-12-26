@@ -29,3 +29,9 @@ body { margin: 0; }
 
 /* Error messages from the API */
 .error { color: #c0392b; margin: 0.25rem 0; width: 100%; }
+
+/* Narrow, centred login box */
+.auth { max-wodth: 420px; }
+
+/* A button that looks like a text link */
+.link { background: none; border: none; color: inherit; text-decoration: underline; cursor: pointer; padding: 0;}

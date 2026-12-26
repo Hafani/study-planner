@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { Routes, Route } from "react-router";
-import type { Module, NewModule } from "./types";
-import { api } from "./lib/api";
+import type { Module, NewModule, User } from "./types";
+import { api, setUnauthorizedHandler, tokenStore } from "./lib/api";
 import Layout from "./components/Layout";
+import LoginPage from "./pages/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
 import ModulesPage from "./pages/ModulesPage";
 import ModuleDetailPage from "./pages/ModuleDetailPage";
@@ -11,15 +12,39 @@ import NotFoundPage from "./pages/NotFoundPage";
 
 
 export default function App(){
-  //list of modules listed here in parent
-  // components need it: the form adds to it, the cards display it.
+  const [user, setUser] = useState<User | null>(null);    // null = not logged in
+  const [checkingAuth, setCheckingAuth] = useState(true);
   const [modules, setModules] = useState<Module[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   // Load the modules once, when the app first appears
   useEffect(() => {
+    setUnauthorizedHandler (() => {
+      setUser(null); //back to login
+      setModules([]); //forget previous user's data
+    });
+
+    async function checkSavedLogin(){
+      if (tokenStore.get()){
+        try{
+          setUser(await api.me());
+        }catch{
+          tokenStore.clear();
+        }
+      }
+      setCheckingAuth(false);
+    }
+    checkSavedLogin();
+  }, []);
+
+
+  useEffect(() => {
+    if (!user) return;
+
     async function loadModules() {
+      setLoading(true);
+      setError(null);
       try {
         setModules(await api.listModules());
       } catch (err) {
@@ -29,9 +54,14 @@ export default function App(){
       }
     }
     loadModules();
-  }, []);
+  }, [user]);
 
-  
+  function logout(){
+    tokenStore.clear();
+    setUser(null);
+    setModules([]);
+  }
+
   //pass new module to the form
   async function addModule(newModule: NewModule) {
     const created = await api.createModule(newModule);
@@ -54,12 +84,15 @@ export default function App(){
     setModules((prev) => prev.map((m) => (m.id === updated.id ? updated : m)));
   }
 
+  // Three app-wide states: still checking, logged out, logged in
+  if (checkingAuth) return <p className="page muted">Loading...</p>;
+  if (!user) return <LoginPage onLoggedIn={setUser} />;
 
   return (
     // <Routes> picks the FIRST <Route> whose path matches the current URL
     <Routes>
       {/* A "layout route": no path of its own; it wraps every page inside it */}
-      <Route element={<Layout />}>
+      <Route element={<Layout user={user} onLogout={logout} />}>
         {/* "index" = the page for "/" itself */}
         <Route index element={<DashboardPage modules={modules} />} />
         <Route

@@ -14,14 +14,14 @@ class CamelModel(BaseModel):
     )
 
 #client sends this to create a model
-class ModuleCreate(BaseModel):
+class ModuleCreate(CamelModel):
     code: str = Field(min_length=1, max_length=20)
     name: str = Field(min_length=1, max_length=100)
     semester: Literal[1, 2]
     exam_date: date | None = None
 
 #client sends to PATCH to update exam date
-class ModuleUpdate(BaseModel):
+class ModuleUpdate(CamelModel):
     exam_date: date | None
 
 #what the api sends back

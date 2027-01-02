@@ -81,7 +81,7 @@ def list_modules(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ) -> list[schemas.ModuleOut]:
-    query = select(models.Module).where(models.Module.user_id == current_user.id)
+    #query = select(models.Module).where(models.Module.user_id == current_user.id)
     if semester is not None:
         query = query.where(models.Module.semester == semester)
     return db.scalars(query.order_by(models.Module.code)).all()

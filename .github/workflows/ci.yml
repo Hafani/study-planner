@@ -9,7 +9,7 @@ on:
 jobs:
   #Job1: backend tests
   backend:
-    runs_on: ubuntu-latest            #fresh temp linux machin from github
+    runs-on: ubuntu-latest            #fresh temp linux machin from github
 
     #postgreSQL container that runs along the job for testing
     services:
@@ -52,7 +52,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-      working-directory: frontend
+        working-directory: frontend
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
